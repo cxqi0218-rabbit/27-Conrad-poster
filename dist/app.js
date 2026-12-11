@@ -285,13 +285,18 @@
     section('适配专业', 1171);
     const majors = parseMajors(s.majors), visible = majors.slice(0, 12);
     if (majors.length > 12) warnings.push('适配专业最多支持 12 个');
-    const rows = Math.max(1, Math.ceil(visible.length / 3)), rowHeight = Math.min(45, 141 / rows);
-    if (rows > 0) { line(ctx, 379, 1226, 379, 1354, p.line); line(ctx, 706, 1226, 706, 1354, p.line); }
+    const rows = Math.max(1, Math.ceil(visible.length / 3));
+    const dense = rows === 4;
+    const listTop = 1210, rowHeight = dense ? 44 : 55;
+    const englishOffset = dense ? 21 : 24;
+    const englishSize = dense ? 12 : 13.5;
+    const listBottom = listTop + (rows - 1) * rowHeight + englishOffset + englishSize;
     visible.forEach((major, i) => {
-      const col = Math.floor(i / rows), row = i % rows, x = [74, 400, 728][col], y = 1220 + row * rowHeight;
+      const col = Math.floor(i / rows), row = i % rows, x = [74, 400, 728][col], y = listTop + row * rowHeight;
+      if (col > 0 && row === 0) line(ctx, x - 22, listTop + 2, x - 22, listBottom, p.line);
       text(ctx, '•', x - 2, y + 1, 17, p.accent, 600);
-      if (!fittedLine(ctx, major.cn, x + 14, y, 276, rows > 3 ? 16.5 : 18, p.dark, 650, 'left', 12)) warnings.push('专业名称过长');
-      fittedLine(ctx, major.en, x + 14, y + 24, 278, rows > 3 ? 11 : 13.5, mix(p.body, '#FFFFFF', .16), 400, 'left', 8);
+      if (!fittedLine(ctx, major.cn, x + 14, y, 276, dense ? 16.5 : 18, p.dark, 650, 'left', 12)) warnings.push('专业名称过长');
+      fittedLine(ctx, major.en, x + 14, y + englishOffset, 278, englishSize, mix(p.body, '#FFFFFF', .16), 400, 'left', 8);
     });
     line(ctx, 60, 1388, 1020, 1388, mix(p.accent, '#FFFFFF', .88));
     section('赛季队伍集训时间轴', 1405);
